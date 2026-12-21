@@ -196,7 +196,14 @@ img { display: block; max-width: 100%; }
   opacity: 0;
 }
 /* the JJ logo in the middle of the ring (white background blends into the page) */
-#ring-title img { display: block; height: clamp(72px, 9vw, 120px); width: auto; }
+#ring-title svg { display: block; height: clamp(72px, 9vw, 120px); width: auto; overflow: visible; }
+/* the closed eye (bar above the j) opens into a square for a moment, then closes again */
+#ring-title .eye { transform-box: fill-box; transform-origin: 50% 100%; }
+#ring-title .eye.blink { animation: jj-blink 360ms cubic-bezier(.4, 0, .2, 1); }
+@keyframes jj-blink {
+  0%, 100% { transform: scaleY(1); }
+  35%, 65% { transform: scaleY(2.335); } /* 5.43 -> 12.68, the same size as the open eye */
+}
 #zoom {
   position: fixed; left: 50%; bottom: var(--pad); transform: translateX(-50%); z-index: 5;
   display: flex; align-items: center; gap: 10px;

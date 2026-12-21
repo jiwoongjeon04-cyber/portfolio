@@ -279,6 +279,9 @@
     const el = document.getElementById("field");
     const label = document.getElementById("hover-label");
     const ringTitle = document.getElementById("ring-title");
+    const eye = ringTitle.querySelector(".eye");
+    eye.addEventListener("animationend", () => eye.classList.remove("blink"));
+    let nextWink = null;
     const zoomBar = document.querySelector("#zoom .bar i");
     const cards = [];
     let W = 0, H = 0, running = false, raf = 0, t0 = performance.now();
@@ -519,6 +522,14 @@
       const fl = reduceMotion ? 0 : 1;
       zoomBar.style.transform = `scaleX(${zoom / ZMAX})`;
       ringTitle.style.opacity = Math.pow(1 - e, 2);
+      // the logo winks only while the ring is formed: first ~1.5s after it forms, then every 6–9s
+      if (e < 0.05 && !reduceMotion) {
+        if (nextWink === null) nextWink = now + 1500;
+        else if (now >= nextWink) {
+          eye.classList.remove("blink"); void eye.getBBox(); eye.classList.add("blink");
+          nextWink = now + 6000 + Math.random() * 3000;
+        }
+      } else nextWink = null;
       el.style.setProperty("--r", ((1 - e) * 14).toFixed(1) + "px"); // rounded corners when gathered
 
       // floating camera only moves when the cards are spread out
