@@ -620,9 +620,9 @@
         const depthTarget = hovered === c ? 0 : clamp((0.95 - c.z) / 0.3, 0, 1) * e; // 0 = sharp (main works stay sharp)
         c.dof = c.dof === undefined ? depthTarget : c.dof + (depthTarget - c.dof) * 0.12; // ease in / out
         const depth = c.dof;
-        const blurPx = Math.round(depth * 2.2 * 10) / 10;
+        const blurPx = Math.round(depth * 2.6 * 10) / 10;
         if (blurPx !== c.blur) { c.blur = blurPx; c.node.style.filter = blurPx > 0.05 ? `blur(${blurPx}px)` : ""; }
-        c.node.style.opacity = show * (1 - depth * 0.15);
+        c.node.style.opacity = show * (1 - depth * 0.18);
         if (!vis) continue;
         c.node.style.transform =
           `translate3d(${c.x - c.w / 2}px, ${c.y - c.h / 2}px, 0) rotate(${rot}deg) skew(${skX}deg, ${skY}deg) scale(${c.sc * scX * c.hs}, ${c.sc * scY * c.hs})`;
