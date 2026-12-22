@@ -102,6 +102,11 @@ img { display: block; max-width: 100%; }
   font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
   display: flex; gap: 10px; pointer-events: none;
 }
+/* narrower than 1440px one line would run under the zoom control: stack the hints instead */
+@media (max-width: 1439px) {
+  .home-hint { flex-direction: column; gap: 3px; }
+  .home-hint .dot { display: none; }
+}
 
 /* ---------- Custom cursor (desktop only) ---------- */
 #cursor {
