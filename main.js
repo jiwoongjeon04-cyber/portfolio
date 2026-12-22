@@ -282,6 +282,12 @@
     const eye = ringTitle.querySelector(".eye");
     eye.addEventListener("animationend", () => eye.classList.remove("blink"));
     let nextWink = null;
+    // how tightly the floating works gather toward the middle (1 = evenly spread)
+    const SQUEEZE = 0.38;
+    const squeeze = (d, half) => {
+      const u = Math.min(1, Math.abs(d) / half);
+      return d * (SQUEEZE + (1 - SQUEEZE) * u * u * u);
+    };
     const zoomBar = document.querySelector("#zoom .bar i");
     const cards = [];
     let W = 0, H = 0, running = false, raf = 0, t0 = performance.now();
@@ -365,8 +371,10 @@
       const f = clamp(Math.sqrt(floating.length / 18), 0.6, 1);
       // largest a card can be (see size): widest landscape or tallest portrait
       const big = Math.min(Math.max(innerWidth * 0.16, 130), 280) * (0.75 + 1.3 * 0.35) * sizeBoost * 1.15 * 1.25 * 1.12;
-      W = Math.max(innerWidth * 1.8 * f, innerWidth + big + 40);
-      H = Math.max(innerHeight * 1.8 * f, innerHeight + big + 40);
+      // the world is wider than the screen so wrapping happens well off screen;
+      // squeeze() then pulls the cards toward the middle
+      W = Math.max(innerWidth * 2.1 * f, innerWidth + big + 40) * 1.15;
+      H = Math.max(innerHeight * 2.1 * f, innerHeight + big + 40) * 1.15;
       const cols = Math.ceil(Math.sqrt(floating.length * (W / H)));
       const rows = Math.ceil(floating.length / cols);
       const order = floating.slice().sort(() => Math.random() - 0.5);
@@ -557,8 +565,10 @@
         // --- floating position ---
         const floatX = Math.cos(t * 0.0004 * c.speed + c.phase) * 14 * fl;
         const floatY = Math.sin(t * 0.0005 * c.speed + c.phase) * 18 * fl;
-        let fx = cx + wrapC(c.bx - cam.x * c.z - W / 2, W) * spread + floatX - m.x * 60 * c.z;
-        let fy = cy + wrapC(c.by - cam.y * c.z - H / 2, H) * spread + floatY - m.y * 40 * c.z;
+        // squeeze: cards near the middle sit closer together; toward the edges of the
+        // floating world they open back out, so wrapping still happens off screen
+        let fx = cx + squeeze(wrapC(c.bx - cam.x * c.z - W / 2, W), W / 2) * spread + floatX - m.x * 60 * c.z;
+        let fy = cy + squeeze(wrapC(c.by - cam.y * c.z - H / 2, H), H / 2) * spread + floatY - m.y * 40 * c.z;
         const dxm = fx - mouse.x, dym = fy - mouse.y, dist = Math.hypot(dxm, dym) || 1;
         const push = Math.max(0, 1 - dist / 320) * 38 * fl;
         fx += (dxm / dist) * push; fy += (dym / dist) * push;
