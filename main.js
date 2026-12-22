@@ -262,6 +262,7 @@
   const cur = { x: mouse.x, y: mouse.y };
   if (finePointer) document.body.classList.add("custom-cursor");
   addEventListener("pointermove", (e) => {
+    if (!e.isPrimary) return; // second finger of a pinch
     mouse.x = e.clientX; mouse.y = e.clientY;
     if (finePointer) cursor.classList.add("on");
   });
@@ -434,13 +435,30 @@
     // --- drag / throw / pinch ---
     const pts = new Map();
     let drag = null, pinch = null;
+    // Touch pinch: after a two-finger zoom the cards follow faster for a moment, and the
+    // zoom never rests halfway: one pinch in is enough to form the ring, one out to open it.
+    const PINCH_GAIN = 1.25;
+    let quickUntil = 0;
+    function endPinch() {
+      const d = zoomTarget - pinch.from;
+      if (zoomTarget < 1) {
+        if (d < -0.05) setZoom(zoomTarget < 0.8 ? 0 : 1);
+        else if (d > 0.05) setZoom(zoomTarget > 0.2 ? 1 : 0);
+        else setZoom(zoomTarget < 0.5 ? 0 : 1);
+      }
+      pinch = null;
+      quickUntil = performance.now() + 900;
+    }
     el.addEventListener("pointerdown", (e) => {
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       el.setPointerCapture(e.pointerId);
       if (pts.size === 2) {
         const [a, b] = [...pts.values()];
-        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: zoomTarget };
+        pinch = { d: Math.max(40, Math.hypot(a.x - b.x, a.y - b.y)), z: zoomTarget, from: zoomTarget };
         drag = null;
+        el.classList.remove("dragging");
+        setHover(null);
+        quickUntil = Infinity;
         return;
       }
       drag = { x: e.clientX, y: e.clientY, moved: 0 };
@@ -452,7 +470,9 @@
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pinch && pts.size === 2) {
         const [a, b] = [...pts.values()];
-        setZoom(pinch.z + (Math.hypot(a.x - b.x, a.y - b.y) / pinch.d - 1) * 1.4);
+        const want = pinch.z + Math.log2(Math.max(40, Math.hypot(a.x - b.x, a.y - b.y)) / pinch.d) * PINCH_GAIN;
+        setZoom(want);
+        pinch.z += zoomTarget - want; // past the end: turning back responds at once
         return;
       }
       if (!drag) return;
@@ -471,7 +491,7 @@
     });
     function endPointer(e) {
       pts.delete(e.pointerId);
-      if (pts.size < 2) pinch = null;
+      if (pts.size < 2 && pinch) endPinch();
       if (!drag) return;
       el.classList.remove("dragging");
       const wasClick = drag.moved < 6;
@@ -497,7 +517,7 @@
     // Safari trackpad pinch
     let gz = 1;
     addEventListener("gesturestart", (e) => { if (running) { e.preventDefault(); gz = zoomTarget; } });
-    addEventListener("gesturechange", (e) => { if (running) { e.preventDefault(); setZoom(gz + (e.scale - 1) * 1.4); } });
+    addEventListener("gesturechange", (e) => { if (running) { e.preventDefault(); if (!pts.size) setZoom(gz + (e.scale - 1) * 1.4); } });
 
     addEventListener("keydown", (e) => {
       if (!running) return;
@@ -512,8 +532,14 @@
 
     const wrapC = (v, size) => ((((v + size / 2) % size) + size) % size) - size / 2; // nearest copy to centre
 
+    let lastFrame = 0;
     function frame(now) {
       raf = requestAnimationFrame(frame);
+      // below 60 frames a second (e.g. a phone saving power) take bigger steps, so it isn't slower
+      const steps = clamp((now - lastFrame) / 16.7, 1, 3);
+      lastFrame = now;
+      const quick = now < quickUntil ? 2 : 1;
+      const ease = (a) => 1 - Math.pow(1 - Math.min(a * quick, 0.9), steps);
       // cards move under a still pointer, so check which card is really under it
       if (finePointer && !drag && cursor.classList.contains("on")) {
         const hit = document.elementFromPoint(mouse.x, mouse.y);
@@ -524,7 +550,7 @@
       const t = now - t0;
       const vw = innerWidth, vh = innerHeight, cx = vw / 2, cy = vh / 2;
 
-      zoom += (zoomTarget - zoom) * 0.07;
+      zoom += (zoomTarget - zoom) * ease(pinch ? 0.14 : 0.07);
       const e = smooth(clamp(zoom, 0, 1));      // 0 = ring, 1 = floating
       const spread = 1 + Math.max(0, zoom - 1) * 0.55; // >1 = spread further
       const fl = reduceMotion ? 0 : 1;
@@ -594,12 +620,12 @@
           if (Math.abs(tx - c.x) > W * spread / 2) c.x += Math.sign(tx - c.x) * W * spread;
           if (Math.abs(ty - c.y) > H * spread / 2) c.y += Math.sign(ty - c.y) * H * spread;
         }
-        const lag = lerp(c.ringLag, 0.06 + c.z * 0.06, e);
+        const lag = ease(lerp(c.ringLag, 0.06 + c.z * 0.06, e));
         const lx = tx - c.x, ly = ty - c.y;
         c.x += lx * lag; c.y += ly * lag;
         let dr = tRot - c.rot; if (dr > 180) dr -= 360; if (dr < -180) dr += 360;
-        c.rot += dr * 0.12;
-        c.sc += (tSc - c.sc) * 0.1;
+        c.rot += dr * ease(0.12);
+        c.sc += (tSc - c.sc) * ease(0.1);
 
         // stretch + skew from movement => liquid feel
         const sx = clamp((lx + mouse.vx * 0.6 * c.z * e) / 120, -1, 1);
