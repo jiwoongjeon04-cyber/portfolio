@@ -12,14 +12,14 @@
 
   /* ---------------- Intro ---------------- */
   const intro = document.getElementById("intro");
-  const video = document.getElementById("intro-video");
+  const introLogo = document.getElementById("intro-logo");
+  const INTRO_MS = 4600; // length of the logo motion
   let introClosed = false;
   function closeIntro() {
     if (introClosed) return;
     introClosed = true;
     intro.classList.add("done");
     try { sessionStorage.setItem("introSeen", "1"); } catch (e) {}
-    setTimeout(() => { video.pause(); }, 1000);
   }
   let seen = false;
   try { seen = sessionStorage.getItem("introSeen") === "1"; } catch (e) {}
@@ -27,9 +27,9 @@
     intro.classList.add("done");
     introClosed = true;
   } else {
-    video.addEventListener("ended", () => setTimeout(closeIntro, 250));
-    const p = video.play();
-    if (p && p.catch) p.catch(() => closeIntro());
+    introLogo.addEventListener("load", () => setTimeout(closeIntro, INTRO_MS + 250));
+    introLogo.addEventListener("error", closeIntro);
+    introLogo.src = "assets/logo-intro.webp";
     setTimeout(closeIntro, 8000); // safety net
     intro.addEventListener("click", closeIntro);
   }
