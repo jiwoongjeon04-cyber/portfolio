@@ -13,13 +13,57 @@
   /* ---------------- Intro ---------------- */
   const intro = document.getElementById("intro");
   const introLogo = document.getElementById("intro-logo");
-  const INTRO_MS = 4600; // length of the logo motion
+  const INTRO_FPS = 30;
+  const INTRO_WAKE = 3800; // ms: the wink is over, so the page behind can start up
+  const INTRO_END = 4850;  // ms: the logo fades and the page appears
+  // The logo motion: all its drawings sit on one picture (logo-intro-frames.webp).
+  // R: where each drawing is on that picture [x, y, w, h] and where it goes [x, y].
+  // F: what to show in each frame: -1 nothing, a drawing, or the finished logo [0, scale, x, y].
+  const INTRO_ART = {R:[[1021,649,303,521,269,160],[2452,3111,112,60,378,0],[2221,2746,112,151,378,0],[1748,2746,110,200,379,56],[1487,2746,109,210,379,165],[1597,2746,150,206,359,287],[2570,2746,141,147,363,303],[1980,2746,124,160,372,225],[2334,2746,117,150,375,184],[2831,2746,119,140,374,157],[637,3111,121,131,373,142],[1398,3111,121,122,373,140],[2951,2746,119,140,374,155],[2452,2746,117,150,375,182],[2105,2746,115,159,376,223],[1859,2746,120,170,374,276],[1132,3111,140,123,364,369],[134,3111,132,135,368,322],[267,3111,121,135,373,291],[880,3111,120,126,374,283],[389,3111,120,135,374,290],[2712,2746,118,145,375,310],[0,3111,133,140,367,353],[1001,3111,130,126,369,354],[1273,3111,124,123,372,342],[759,3111,120,127,374,342],[510,3111,126,135,371,353],[2180,3111,130,114,369,380],[1642,3111,125,119,371,375],[1520,3111,121,120,373,374],[2046,3111,133,115,367,379],[2311,3111,140,105,364,389],[1768,3111,134,118,367,376],[1903,3111,142,117,363,377],[927,2241,144,462,363,378],[413,649,169,561,337,279],[1568,0,212,623,294,217],[942,0,245,644,262,196],[315,0,277,647,231,193],[0,0,314,648,196,192],[593,0,348,646,165,194],[1188,0,379,633,139,207],[1781,0,403,607,122,233],[2185,0,419,572,115,268],[0,1732,437,508,110,332],[583,649,437,537,126,303],[0,649,412,569,165,271],[2605,0,371,571,211,269],[1325,649,348,519,233,273],[590,2241,336,465,242,284],[1072,2241,334,414,241,308],[1407,2241,321,393,252,311],[2024,2241,311,381,260,312],[2336,2241,304,374,265,312],[2641,2241,301,368,267,313],[0,2746,299,364,269,314],[300,2746,298,362,270,314],[599,2746,295,360,272,314],[895,2746,295,359,272,314],[1191,2746,295,359,272,314],[1729,2241,294,392,273,281],[295,2241,294,494,273,179],[735,1732,294,505,273,168],[1030,1732,294,504,273,168],[1325,1732,294,504,273,168],[1620,1732,294,504,273,168],[1915,1732,294,504,273,168],[2210,1732,294,504,273,168],[2505,1732,294,504,273,168],[0,2241,294,504,273,168],[438,1732,296,508,272,166],[1788,1219,296,509,272,166],[2085,1219,296,509,272,166],[2382,1219,296,509,272,166],[1491,1219,296,510,272,165],[598,1219,296,511,272,165],[895,1219,296,511,272,165],[1192,1219,298,511,271,165],[2275,649,298,512,271,164],[2574,649,298,512,271,164],[0,1219,298,512,271,164],[299,1219,298,512,271,164],[1674,649,299,513,271,164],[1974,649,300,513,270,164]],F:[-1,-1,-1,-1,-1,-1,1,2,3,4,5,6,7,8,9,10,11,10,12,13,14,15,16,17,18,19,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,[0,0.96628,14.18,14.08],[0,0.96682,13.95,13.81],[0,0.96713,13.82,13.66],[0,0.96748,13.67,13.51],[0,0.96788,13.5,13.34],[0,0.96824,13.35,13.18],[0,0.96859,13.21,13.05],[0,0.96901,13.03,12.86],[0,0.9694,12.87,12.7],[0,0.96986,12.68,12.5],[0,0.97036,12.47,12.29],[0,0.97088,12.25,12.07],[0,0.97144,12.01,11.84],[0,0.97203,11.76,11.58],[0,0.97272,11.47,11.28],[0,0.97339,11.19,11.01],[0,0.97408,10.91,10.71],[0,0.97506,10.51,10.25],70,71,72,73,74,75,76,77,78,79,80,81,[0,0.98503,6.22,6.22],82,83,[0,0.98801,4.98,4.92],[0,0.98872,4.67,4.63],[0,0.98947,4.34,4.31],[0,0.9901,4.08,4.03],[0,0.99076,3.8,3.75],[0,0.99142,3.53,3.46],[0,0.99205,3.26,3.18],[0,0.99265,3.0,2.9],[0,0.99325,2.75,2.64],[0,0.99384,2.5,2.39],[0,0.99441,2.25,2.13],[0,0.99497,2.02,1.89],[0,0.9955,1.79,1.67],[0,0.99596,1.6,1.47],[0,0.99639,1.42,1.29],[0,0.99678,1.26,1.11],[0,0.99718,1.1,0.94],[0,0.99753,0.95,0.78],[0,0.99786,0.82,0.65],[0,0.99819,0.68,0.5],[0,0.99858,0.52,0.34],[0,0.99886,0.41,0.22],[0,0.99911,0.31,0.13],[0,0.9993,0.23,0.05],[0,0.99953,0.14,0.0],[0,0.99971,0.08,-0.06],[0,0.99974,0.06,-0.03],[0,1,0,0]]};
+  const page = document.documentElement;
+  let introHold = false; // true while the page behind the logo is resting
   let introClosed = false;
+  function wakePage() {
+    if (!introHold) return;
+    introHold = false;
+    page.classList.remove("intro-on");
+  }
   function closeIntro() {
     if (introClosed) return;
     introClosed = true;
+    wakePage();
     intro.classList.add("done");
     try { sessionStorage.setItem("introSeen", "1"); } catch (e) {}
+  }
+  function playIntro(sheet) {
+    const art = document.createElement("canvas"); // unpacked once here, so playing is only copying
+    art.width = sheet.naturalWidth; art.height = sheet.naturalHeight;
+    art.getContext("2d").drawImage(sheet, 0, 0);
+    const g = introLogo.getContext("2d");
+    const { R, F } = INTRO_ART;
+    let began = 0, shown = -1;
+    const step = (now) => {
+      if (introClosed) { if (intro.classList.contains("done")) setTimeout(() => { art.width = art.height = 0; }, 1000); return; }
+      if (!began) began = now;
+      const t = now - began;
+      const at = Math.min(t / 1000 * INTRO_FPS, F.length - 1), k = Math.floor(at);
+      const f = F[k], next = F[k + 1];
+      if (Array.isArray(f)) { // finished logo, slowly growing: in-between sizes keep it smooth
+        const p = Array.isArray(next) ? at - k : 0, v = (i) => (p ? lerp(f[i], next[i], p) : f[i]);
+        const [sx, sy, w, h, x, y] = R[0], s = v(1);
+        g.clearRect(0, 0, 840, 840);
+        g.drawImage(art, sx, sy, w, h, v(2) + x * s, v(3) + y * s, w * s, h * s);
+      } else if (k !== shown) {
+        g.clearRect(0, 0, 840, 840);
+        if (f >= 0) { const [sx, sy, w, h, x, y] = R[f]; g.drawImage(art, sx, sy, w, h, x, y, w, h); }
+      }
+      shown = k;
+      if (t >= INTRO_WAKE) wakePage();
+      if (t >= INTRO_END) closeIntro();
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(() => requestAnimationFrame(step));
+    setTimeout(closeIntro, INTRO_END + 1500); // safety net
   }
   let seen = false;
   try { seen = sessionStorage.getItem("introSeen") === "1"; } catch (e) {}
@@ -27,10 +71,16 @@
     intro.classList.add("done");
     introClosed = true;
   } else {
-    introLogo.addEventListener("load", () => setTimeout(closeIntro, INTRO_MS + 250));
-    introLogo.addEventListener("error", closeIntro);
-    introLogo.src = "assets/logo-intro.webp";
-    setTimeout(closeIntro, 8000); // safety net
+    introHold = true;
+    page.classList.add("intro-on");
+    const sheet = new Image();
+    const tooSlow = setTimeout(closeIntro, 6000); // the logo never arrived: just open the site
+    sheet.onerror = closeIntro;
+    sheet.onload = () => {
+      const go = () => { clearTimeout(tooSlow); if (!introClosed) playIntro(sheet); };
+      if (sheet.decode) sheet.decode().then(go, go); else go();
+    };
+    sheet.src = "assets/logo-intro-frames.webp";
     intro.addEventListener("click", closeIntro);
   }
 
@@ -551,6 +601,7 @@
       // below 60 frames a second (e.g. a phone saving power) take bigger steps, so it isn't slower
       const steps = clamp((now - lastFrame) / 16.7, 1, 3);
       lastFrame = now;
+      if (introHold) { t0 = now; return; } // resting while the logo plays
       const quick = now < quickUntil ? 2 : 1;
       const ease = (a) => 1 - Math.pow(1 - Math.min(a * quick, 0.9), steps);
       // cards move under a still pointer, so check which card is really under it
