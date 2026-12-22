@@ -115,7 +115,7 @@ window.WORKS = [
     subtitle: "Print & Guerrilla Campaign",
     category: "Advertising",
     cover: "works/hinge/poster-cups.jpg",
-    thumb: "works/hinge/thumb/poster-cups.jpg",
+    thumb: "works/hinge/thumb/poster-cups.jpg?v=2",
     tools: "Illustrator, Generative AI",
     year: "2026",
     // short: brand identity + one line on the work (user's choice for ad pieces)
@@ -135,7 +135,7 @@ window.WORKS = [
     subtitle: "Guerrilla Ad",
     category: "Advertising",
     cover: "works/zippo/column.jpg",
-    thumb: "works/zippo/thumb/column.jpg",
+    thumb: "works/zippo/thumb/column.jpg?v=2",
     tools: "Illustrator, Generative AI",
     year: "2026",
     // short: brand identity + one line on the work (user's choice for ad pieces)
