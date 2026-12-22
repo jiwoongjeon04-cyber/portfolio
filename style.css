@@ -108,6 +108,16 @@ img { display: block; max-width: 100%; }
   .home-hint .dot { display: none; }
 }
 
+/* date of the last site update: bottom right, on phones under the name */
+.home-updated {
+  position: fixed; right: var(--pad); bottom: var(--pad); z-index: 5; margin: 0;
+  font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+  white-space: nowrap; pointer-events: none;
+}
+@media (max-width: 760px) {
+  .home-updated { right: auto; bottom: auto; left: var(--pad); top: calc(var(--pad) + 26px); font-size: 10px; }
+}
+
 /* ---------- Custom cursor (desktop only) ---------- */
 #cursor {
   position: fixed; top: 0; left: 0; z-index: 200; pointer-events: none;

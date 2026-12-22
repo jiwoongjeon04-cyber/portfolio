@@ -256,6 +256,19 @@
   }
   addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
 
+  /* ---------------- "Updated" date on the home screen ----------------
+     Fills itself in: the host stamps the page with the time it was last
+     published, so every upload changes the date. Shown in New York time. */
+  const updated = document.querySelector(".home-updated");
+  const published = new Date(document.lastModified);
+  if (updated && !isNaN(published)) {
+    const opts = { timeZone: "America/New_York", year: "numeric" };
+    const time = updated.querySelector("time");
+    time.textContent = published.toLocaleDateString("en-US", { ...opts, month: "short", day: "numeric" });
+    time.dateTime = published.toLocaleDateString("en-CA", { ...opts, month: "2-digit", day: "2-digit" });
+    updated.hidden = false;
+  }
+
   /* ---------------- Custom cursor ---------------- */
   const cursor = document.getElementById("cursor");
   const mouse = { x: innerWidth / 2, y: innerHeight / 2, px: innerWidth / 2, py: innerHeight / 2, vx: 0, vy: 0 };
