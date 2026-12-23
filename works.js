@@ -104,7 +104,7 @@ window.WORKS = [
       "works/flexo/business-card.png?v=2",
       "works/flexo/letterhead.png?v=2",
       "works/flexo/social-stories.jpg?v=3",
-      "works/flexo/app-screens.png",
+      "works/flexo/app-screens.png?v=2",
       "works/flexo/components.png",
       "works/flexo/app-mockup.jpg?v=2",
       "works/flexo/app-icon-home.jpg",
