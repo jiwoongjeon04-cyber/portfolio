@@ -103,7 +103,7 @@ window.WORKS = [
       { src: "works/flexo/poster-motion-web.mp4", center: true },
       "works/flexo/business-card.png?v=2",
       "works/flexo/letterhead.png?v=2",
-      "works/flexo/social-stories.jpg?v=3",
+      "works/flexo/social-stories.jpg?v=4",
       "works/flexo/app-screens.png?v=2",
       "works/flexo/components.png",
       "works/flexo/app-mockup.jpg?v=2",
