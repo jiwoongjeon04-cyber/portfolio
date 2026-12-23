@@ -109,7 +109,7 @@ window.WORKS = [
       "works/flexo/social-stories.jpg?v=4",
       "works/flexo/app-screens.png?v=2",
       "works/flexo/components.png",
-      "works/flexo/app-mockup.jpg?v=3",
+      "works/flexo/app-mockup.jpg?v=5",
       "works/flexo/app-icon-home.jpg",
       "works/flexo/app-mockup-motion-web.mp4",
       "works/flexo/prototype-walkthrough-web.mp4",
