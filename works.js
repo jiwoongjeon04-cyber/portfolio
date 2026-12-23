@@ -106,7 +106,7 @@ window.WORKS = [
       "works/flexo/social-stories.jpg",
       "works/flexo/app-screens.png",
       "works/flexo/components.png",
-      { src: "works/flexo/iphone-mockup.png", center: true },
+      "works/flexo/app-mockup.jpg",
       "works/flexo/prototype-walkthrough-web.mp4",
     ],
   },
