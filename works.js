@@ -23,10 +23,10 @@ window.WORKS = [
     images: [
       "works/celadon/cover-bookmark.jpg",
       "works/celadon/book-reel-web.mp4",
-      "works/celadon/overview.jpg",
+      "works/celadon/overview.jpg?v=2",
       "works/celadon/spread-02-03.jpg",
       "works/celadon/spread-04-05.jpg",
-      "works/celadon/spread-06-07.jpg",
+      "works/celadon/spread-06-07.jpg?v=2",
       "works/celadon/spread-08-09.jpg",
       "works/celadon/spread-14-15.jpg",
       "works/celadon/spread-16-17.jpg",
