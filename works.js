@@ -93,6 +93,7 @@ window.WORKS = [
     description:
       "Flexo is a gym community brand that puts beginners into crews of four, so no one has to keep going alone. Every crew has one or two experienced lifters who help the others with their form and routines and keep them motivated. A member's crew history stays on their account, so it moves with them to a new city or country. The identity comes from a direction called Crew of Four: a split X icon, an Ethnocentric wordmark and the Volt Energy palette. It appears on the homepage, in print and in a social campaign.",
     images: [
+      { src: "works/flexo/brand-film-web.mp4", sound: true }, // brand film, music: ikoliks_aj (Pixabay)
       "works/flexo/main.jpg",
       "works/flexo/logo-grid.png",
       "works/flexo/logo.png",
