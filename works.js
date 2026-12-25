@@ -102,7 +102,7 @@ window.WORKS = [
       { src: "works/flexo/poster-motion-web.mp4", center: true },
       "works/flexo/poster-mockup.jpg",
       "works/flexo/letterhead-mockup.jpg?v=2",
-      "works/flexo/water-bottle-mockup.jpg",
+      "works/flexo/water-bottle-gym.jpg",
       "works/flexo/social-stories.jpg?v=4",
       "works/flexo/app-screens.png?v=2",
       "works/flexo/components.png",
