@@ -96,10 +96,8 @@ window.WORKS = [
       { src: "works/flexo/brand-film-web.mp4", sound: true }, // brand film, music: ikoliks_aj (Pixabay)
       "works/flexo/main.jpg",
       "works/flexo/logo-grid.png",
-      "works/flexo/logo.png",
-      "works/flexo/app-icons.png",
-      "works/flexo/color-palette.png",
-      "works/flexo/typography.png",
+      "works/flexo/logo-and-icons.png",
+      "works/flexo/color-and-typography.png",
       "works/flexo/poster-series.jpg",
       { src: "works/flexo/poster-motion-web.mp4", center: true },
       "works/flexo/poster-mockup.jpg",
