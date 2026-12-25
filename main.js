@@ -3,7 +3,7 @@
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const pad2 = (n) => String(n).padStart(2, "0");
-  const VIDEO_VERSION = "5"; // raise this when a video file is replaced
+  const VIDEO_VERSION = "6"; // raise this when a video file is replaced
   // U-turn arrow (Phosphor "ArrowUUpLeft", MIT licence), used for Previous / Next work
   const UTURN = '<svg class="uturn" viewBox="0 0 256 256" aria-hidden="true"><path d="M232,144a64.07,64.07,0,0,1-64,64H80a8,8,0,0,1,0-16h88a48,48,0,0,0,0-96H51.31l34.35,34.34a8,8,0,0,1-11.32,11.32l-48-48a8,8,0,0,1,0-11.32l48-48A8,8,0,0,1,85.66,45.66L51.31,80H168A64.07,64.07,0,0,1,232,144Z"/></svg>';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
