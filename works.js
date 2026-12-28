@@ -98,7 +98,6 @@ window.WORKS = [
       "works/flexo/logo-grid.png",
       "works/flexo/logo-and-icons.png",
       "works/flexo/color-and-typography.png",
-      { src: "works/flexo/poster-motion-web.mp4", center: true },
       "works/flexo/poster-mockup.jpg",
       "works/flexo/letterhead-mockup.jpg?v=2",
       "works/flexo/water-bottle-mockup.jpg",
