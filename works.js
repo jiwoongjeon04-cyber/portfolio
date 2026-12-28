@@ -103,6 +103,7 @@ window.WORKS = [
       "works/flexo/water-bottle-mockup.jpg",
       "works/flexo/lifting-strap-mockup.jpg",
       "works/flexo/lifting-belt-mockup.jpg",
+      "works/flexo/sportswear-embroidery.jpg",
       "works/flexo/social-stories.jpg?v=4",
       "works/flexo/app-icon-home.jpg",
       "works/flexo/app-mockup-motion-web.mp4",
