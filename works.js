@@ -95,8 +95,7 @@ window.WORKS = [
     images: [
       { src: "works/flexo/brand-film-web.mp4", sound: true }, // brand film, music: ikoliks_aj (Pixabay)
       "works/flexo/main.jpg",
-      "works/flexo/logo-grid.png",
-      "works/flexo/logo-and-icons.png",
+      "works/flexo/logo-sheet.png",
       "works/flexo/color-and-typography.png",
       "works/flexo/poster-mockup.jpg",
       "works/flexo/letterhead-mockup.jpg?v=2",
