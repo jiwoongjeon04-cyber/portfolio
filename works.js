@@ -30,8 +30,7 @@ window.WORKS = [
       "works/celadon/window-motion-web.mp4",
       { src: "works/celadon/tshirt-2.jpg?v=3", center: true },
       "works/celadon/beanie-1.jpg",
-      "works/celadon/shoppingbag-1.jpg",
-      "works/celadon/shoppingbag-2.jpg",
+      "works/celadon/totebag.jpg",
     ],
   },
   {
