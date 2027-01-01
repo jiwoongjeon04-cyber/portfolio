@@ -238,13 +238,30 @@
     if (rest) { const m = document.createElement("span"); m.className = "cap-m"; m.textContent = rest; el.appendChild(m); }
   }
   const isVideo = (src) => /\.(mp4|webm|mov)$/i.test(src);
+  // three columns on a computer, two on a tablet, one on a phone
+  const wide3 = matchMedia("(min-width: 1000px)"), wide2 = matchMedia("(min-width: 761px)");
+  const pGrids = []; // grids with several pieces: { grid, figs }
+  // deal the pieces out left to right, so any empty space ends up at the bottom right
+  function layPersonal() {
+    const n = wide3.matches ? 3 : wide2.matches ? 2 : 1;
+    pGrids.forEach(({ grid, figs }) => {
+      if (grid.querySelectorAll(".p-col").length === n) return;
+      const cols = Array.from({ length: n }, () => { const c = document.createElement("div"); c.className = "p-col"; return c; });
+      figs.forEach((f, i) => cols[i % n].appendChild(f));
+      grid.replaceChildren(...cols);
+    });
+  }
+  wide3.addEventListener("change", layPersonal);
+  wide2.addEventListener("change", layPersonal);
   PERSONAL.forEach((sec) => {
     const s = document.createElement("section");
     s.className = "p-section";
-    const h = document.createElement("h2");
-    h.className = "p-title";
-    h.textContent = sec.title;
-    s.appendChild(h);
+    if (sec.title) {
+      const h = document.createElement("h2");
+      h.className = "p-title";
+      h.textContent = sec.title;
+      s.appendChild(h);
+    }
     const pieces = sec.pieces || [];
     if (!pieces.length) {
       const empty = document.createElement("p");
@@ -261,7 +278,7 @@
         const fig = document.createElement("figure");
         fig.className = "p-piece";
         if (p.edge) fig.classList.add("edge"); // thin line around white artwork
-        fig.appendChild(media(p.src, p.title || sec.title, { lazy: true }));
+        fig.appendChild(media(p.src, p.title || sec.title || "Personal work", { lazy: true }));
         const cap = capOf(p);
         if (cap) { const c = document.createElement("figcaption"); fillCaption(c, set.length > 1 && p.seriesMedium ? { ...p, medium: p.seriesMedium } : p); fig.appendChild(c);
           if (set.length > 1) { // tells you there is more to see
@@ -277,9 +294,11 @@
         grid.appendChild(fig);
       });
       s.appendChild(grid);
+      if (grid.children.length > 1) { s.classList.add("many"); pGrids.push({ grid, figs: [...grid.children] }); }
     }
     personalEl.appendChild(s);
   });
+  layPersonal();
 
   /* Enlarged view: one slide per piece. Swipe, arrows or ← → keys go through a series. */
   const lbTrack = lightbox.querySelector(".lb-track");
@@ -447,8 +466,9 @@
     const workCards = WORKS.map((w, wi) => ({ wi, src: w.thumb || "", title: w.title }));
     const personalCards = [];
     (window.PERSONAL || []).forEach((sec) => (sec.pieces || []).forEach((p) => {
-      if (p.home) personalCards.push({ wi: -1, src: p.home, title: p.title || sec.title, piece: p.src, white: p.edge, ringSize: p.ringSize });
+      if (p.home) personalCards.push({ wi: -1, src: p.home, title: p.title || sec.title || "Personal work", piece: p.src, white: p.edge, ringSize: p.ringSize, homeOrder: p.homeOrder || 0 });
     }));
+    personalCards.sort((a, b) => a.homeOrder - b.homeOrder);
     const pool = [];
     const every = Math.max(1, Math.round(workCards.length / Math.max(personalCards.length, 1)));
     workCards.forEach((wc, i) => {

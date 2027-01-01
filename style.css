@@ -314,7 +314,7 @@ img { display: block; max-width: 100%; }
 .project .contact-cta .mail:hover { opacity: .55; }
 
 /* ---------- Personal works: drawings, paintings ... ---------- */
-#view-personal { padding: calc(var(--pad) * 5) var(--pad) calc(var(--pad) * 3); }
+#view-personal { padding: max(calc(var(--pad) * 5), 124px) var(--pad) calc(var(--pad) * 3); } /* never closer to the three-line menu than 124px */
 .p-section + .p-section { margin-top: calc(var(--pad) * 4); }
 .p-title {
   font-size: 15px; font-weight: var(--w-bold);
@@ -322,7 +322,8 @@ img { display: block; max-width: 100%; }
 }
 .p-empty { color: var(--muted); font-size: 15px; }
 /* columns keep each piece's own shape (no cropping) */
-.p-grid { columns: 3 280px; column-gap: var(--pad); }
+.p-section.many .p-grid { display: flex; gap: var(--pad); align-items: flex-start; }
+.p-col { flex: 1 1 0; min-width: 0; }
 .p-piece { break-inside: avoid; margin-bottom: calc(var(--pad) * 1.2); cursor: zoom-in; }
 body.custom-cursor .p-piece { cursor: none; }
 .p-piece img { display: block; width: 100%; height: auto; }
@@ -398,3 +399,10 @@ body.custom-cursor #lightbox button { cursor: none; }
 /* number of pieces in a series, at the right end of the caption */
 .p-piece figcaption { position: relative; }
 .p-piece .cap-n { position: absolute; right: 0; top: 8px; color: var(--muted); }
+/* personal works on wider screens: sections with one piece stand side by side, sections with several take the full width */
+@media (min-width: 761px) {
+  #personal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; column-gap: var(--pad); row-gap: calc(var(--pad) * 4); align-items: start; }
+  #personal .p-section + .p-section { margin-top: 0; }
+  .p-section.many { grid-column: 1 / -1; }
+}
+@media (min-width: 1000px) { #personal { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
