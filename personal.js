@@ -24,7 +24,7 @@ window.PERSONAL = [
     { src: "personal/graphic/red-sheep-mockup-black.jpg", title: "Year of the Red Sheep", medium: "Poster mockup", year: "2027", series: "red-sheep" },
     { src: "personal/graphic/red-sheep-poster-white.jpg", title: "Year of the Red Sheep", medium: "Poster", year: "2027", series: "red-sheep", edge: true },
     { src: "personal/graphic/red-sheep-poster-black.jpg", title: "Year of the Red Sheep", medium: "Poster", year: "2027", series: "red-sheep" },
-    { src: "personal/animation/vibing.gif", title: "Vibing", medium: "Animation", year: "2024", home: "personal/animation/vibing.gif" }, // the artist's original GIF, unchanged
+    { src: "personal/animation/vibing.gif", title: "Vibing", medium: "Animation", year: "2023", home: "personal/animation/vibing.gif" }, // the artist's original GIF, unchanged
     // size = the real sheet (4-jeol, 394 × 545 mm = 15.5 × 21.5 in); the photo is cropped to the paper edge. Sizes are in inches.
     { src: "personal/drawing/untitled-2023.jpg", title: "Untitled", medium: "Charcoal on paper", size: "15.5 × 21.5 in", year: "2023" },
     { src: "personal/drawing/brothership.jpg", title: "Brothership", medium: "Colored pencil and watercolor", size: "14.6 × 14.6 in", year: "2022" },
