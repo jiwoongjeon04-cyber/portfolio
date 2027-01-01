@@ -4,11 +4,25 @@
   Each section has a title and a list of pieces.
   A piece:  { src: "personal/drawing/file.jpg", title: "Untitled", medium: "Charcoal on paper", size: "15.5 × 21.5 in", year: "2023" }
   home: "small image" also puts the piece on the home screen with the works.
+        It can be a small mp4 too; put a still with the same name (.jpg) next to it.
+        ringSize sets how big it is in the ring (most pieces are about 0.6, works about 1.1).
+  edge: true draws a thin grey line around a piece with a white background
+        (on the home screen its card gets a hint of grey instead).
+  series: give pieces of one project the same name. Only the first one shows on the page;
+  click it and the enlarged view lets you go through the rest. seriesMedium on that first piece
+  is the line under the title on the page, for the whole series.
   Only src is required. Images (jpg, png, gif) and videos (mp4) both work.
   Put the files in the personal/ folder. Newest pieces first.
   A section with no pieces yet shows "Coming soon".
 */
 window.PERSONAL = [
+  { title: "Graphic Design", pieces: [
+    { src: "personal/graphic/red-sheep-motion-web.mp4", title: "Year of the Red Sheep", medium: "Motion poster", year: "2027", series: "red-sheep", seriesMedium: "Poster series", edge: true, home: "personal/thumb/red-sheep-motion.mp4", ringSize: 1 },
+    { src: "personal/graphic/red-sheep-mockup-white.jpg", title: "Year of the Red Sheep", medium: "Poster mockup", year: "2027", series: "red-sheep" },
+    { src: "personal/graphic/red-sheep-mockup-black.jpg", title: "Year of the Red Sheep", medium: "Poster mockup", year: "2027", series: "red-sheep" },
+    { src: "personal/graphic/red-sheep-poster-white.jpg", title: "Year of the Red Sheep", medium: "Poster", year: "2027", series: "red-sheep", edge: true },
+    { src: "personal/graphic/red-sheep-poster-black.jpg", title: "Year of the Red Sheep", medium: "Poster", year: "2027", series: "red-sheep" },
+  ] },
   { title: "Animation", pieces: [
     { src: "personal/animation/vibing.gif", title: "Vibing", home: "personal/animation/vibing.gif" }, // the artist's original GIF, unchanged
   ] },

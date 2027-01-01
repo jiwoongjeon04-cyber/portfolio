@@ -229,8 +229,6 @@
   const PERSONAL = window.PERSONAL || [];
   const personalEl = document.getElementById("personal");
   const lightbox = document.getElementById("lightbox");
-  const lbImg = lightbox.querySelector("img");
-  const lbCap = lightbox.querySelector("figcaption");
   const capOf = (p) => [p.title, p.medium, p.size, p.year].filter(Boolean).join(", ");
   // caption: title on the first line, medium / size / year on the second
   function fillCaption(el, p) {
@@ -240,10 +238,6 @@
     if (rest) { const m = document.createElement("span"); m.className = "cap-m"; m.textContent = rest; el.appendChild(m); }
   }
   const isVideo = (src) => /\.(mp4|webm|mov)$/i.test(src);
-  // one video element for the enlarged view, made once
-  const lbVid = document.createElement("video");
-  lbVid.muted = true; lbVid.loop = true; lbVid.playsInline = true; lbVid.setAttribute("playsinline", ""); lbVid.hidden = true;
-  lbImg.after(lbVid);
   PERSONAL.forEach((sec) => {
     const s = document.createElement("section");
     s.className = "p-section";
@@ -261,50 +255,133 @@
       const grid = document.createElement("div");
       grid.className = "p-grid";
       pieces.forEach((p) => {
+        // a series shows only its first piece here; the rest are in the enlarged view
+        const set = p.series ? pieces.filter((q) => q.series === p.series) : [p];
+        if (set[0] !== p) return;
         const fig = document.createElement("figure");
         fig.className = "p-piece";
+        if (p.edge) fig.classList.add("edge"); // thin line around white artwork
         fig.appendChild(media(p.src, p.title || sec.title, { lazy: true }));
         const cap = capOf(p);
-        if (cap) { const c = document.createElement("figcaption"); fillCaption(c, p); fig.appendChild(c); }
-        // click to see it large
-        fig.addEventListener("click", () => {
-          if (isVideo(p.src)) {
-            lbImg.hidden = true; lbVid.hidden = false;
-            lbVid.src = p.src + "?v=" + VIDEO_VERSION; lbVid.play().catch(() => {});
-          } else {
-            lbVid.hidden = true; lbImg.hidden = false;
-            lbImg.src = p.src; lbImg.alt = p.title || sec.title;
+        if (cap) { const c = document.createElement("figcaption"); fillCaption(c, set.length > 1 && p.seriesMedium ? { ...p, medium: p.seriesMedium } : p); fig.appendChild(c);
+          if (set.length > 1) { // tells you there is more to see
+            const k = document.createElement("span");
+            k.className = "cap-n"; k.textContent = "1 / " + set.length;
+            k.setAttribute("aria-label", set.length + " pieces in this series");
+            c.appendChild(k);
           }
-          fillCaption(lbCap, p);
-          lightbox.hidden = false;
-          document.body.style.overflow = "hidden";
-        });
+        }
+        // click to see it large
+        // (pieces of one series open together, so you can go through them sideways)
+        fig.addEventListener("click", () => openLightbox(set, p));
         grid.appendChild(fig);
       });
       s.appendChild(grid);
     }
     personalEl.appendChild(s);
   });
+
+  /* Enlarged view: one slide per piece. Swipe, arrows or ← → keys go through a series. */
+  const lbTrack = lightbox.querySelector(".lb-track");
+  const lbNav = lightbox.querySelector(".lb-nav");
+  const lbCount = lightbox.querySelector(".lb-count");
+  const lbPrev = lightbox.querySelector(".lb-prev");
+  const lbNext = lightbox.querySelector(".lb-next");
+  let lbAt = 0, lbGoal = 0, lbSettle = 0; // slide on screen, slide we are moving to
+  function lbShow(i) {
+    lbAt = i;
+    const slides = [...lbTrack.children];
+    lbCount.textContent = (i + 1) + " / " + slides.length;
+    lbPrev.disabled = i === 0;
+    lbNext.disabled = i === slides.length - 1;
+    slides.forEach((s, n) => {
+      s.inert = n !== i;
+      const v = s.querySelector("video");
+      if (v) { if (n === i) v.play().catch(() => {}); else v.pause(); }
+    });
+  }
+  function lbGo(i) {
+    lbGoal = Math.max(0, Math.min(lbTrack.children.length - 1, i));
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    lbTrack.scrollTo({ left: lbGoal * lbTrack.clientWidth, behavior: calm ? "auto" : "smooth" });
+  }
+  function openLightbox(list, p) {
+    lbTrack.textContent = "";
+    list.forEach((q, n) => {
+      const s = document.createElement("figure");
+      const m = media(q.src, q.title || "");
+      if (isVideo(q.src)) m.autoplay = false; // plays when it is the one on screen
+      const c = document.createElement("figcaption");
+      fillCaption(c, q);
+      if (list.length > 1) { // its number in the series, under the caption
+        const k = document.createElement("span");
+        k.className = "cap-n"; k.setAttribute("aria-hidden", "true");
+        k.textContent = (n + 1) + " / " + list.length;
+        c.appendChild(k);
+      }
+      s.append(m, c);
+      lbTrack.appendChild(s);
+    });
+    lightbox.classList.toggle("series", list.length > 1);
+    lbNav.hidden = list.length < 2;
+    lightbox.hidden = false;
+    document.body.classList.add("lb-open");
+    personalEl.querySelectorAll("video").forEach((v) => v.pause()); // the page behind stays still
+    document.body.style.overflow = "hidden";
+    lbGoal = list.indexOf(p);
+    lbTrack.scrollLeft = lbGoal * lbTrack.clientWidth;
+    lbShow(lbGoal);
+  }
   function closeLightbox() {
     if (lightbox.hidden) return;
     lightbox.hidden = true;
-    lbImg.removeAttribute("src");
-    lbVid.pause(); lbVid.removeAttribute("src"); lbVid.load(); // free the player
+    document.body.classList.remove("lb-open");
+    personalEl.querySelectorAll("video").forEach((v) => v.play().catch(() => {}));
+    lbTrack.querySelectorAll("video").forEach((v) => { v.pause(); v.removeAttribute("src"); v.load(); }); // free the player
+    lbTrack.textContent = "";
+    cursor.classList.remove("link");
     document.body.style.overflow = "";
   }
-  lightbox.addEventListener("click", closeLightbox);
+  lbTrack.addEventListener("scroll", () => {
+    if (lightbox.hidden) return;
+    const i = Math.round(lbTrack.scrollLeft / lbTrack.clientWidth);
+    if (i !== lbAt && lbTrack.children[i]) lbShow(i);
+    clearTimeout(lbSettle);
+    lbSettle = setTimeout(() => { lbGoal = lbAt; }, 140);
+  });
+  // turning the phone or resizing the window keeps the same piece in the middle
+  addEventListener("resize", () => { if (!lightbox.hidden) lbTrack.scrollLeft = lbAt * lbTrack.clientWidth; });
+  lbPrev.addEventListener("click", () => lbGo(lbGoal - 1));
+  lbNext.addEventListener("click", () => lbGo(lbGoal + 1));
+  // click beside the piece to close (a single piece also closes when clicked itself)
+  lightbox.addEventListener("click", (e) => {
+    if (e.target.closest(".lb-nav")) return;
+    if (lightbox.classList.contains("series") && e.target.closest("img, video, figcaption")) return;
+    closeLightbox();
+  });
   // from the home screen: go to Personal Works and open that piece large
   function openPersonalPiece(src) {
     location.hash = "#/personal";
     setTimeout(() => {
+      const pieces = (PERSONAL.find((sec) => (sec.pieces || []).some((q) => q.src === src)) || {}).pieces || [];
+      const p = pieces.find((q) => q.src === src);
+      if (!p) return;
+      const set = p.series ? pieces.filter((q) => q.series === p.series) : [p];
+      // the piece on the page (for a series, its first one)
       const fig = [...personalEl.querySelectorAll(".p-piece")].find((f) => {
         const m = f.querySelector("img, video");
-        return m && (m.getAttribute("src") || "").split("?")[0] === src;
+        return m && (m.getAttribute("src") || "").split("?")[0] === set[0].src;
       });
-      if (fig) { fig.scrollIntoView({ block: "center" }); fig.click(); }
+      if (fig) fig.scrollIntoView({ block: "center" });
+      openLightbox(set, p);
     }, 80);
   }
-  addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
+  addEventListener("keydown", (e) => {
+    if (lightbox.hidden) return;
+    if (e.key === "Escape") closeLightbox();
+    if (e.key === "ArrowLeft") { e.preventDefault(); lbGo(lbGoal - 1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); lbGo(lbGoal + 1); }
+  });
 
   /* ---------------- "Updated" date on the home screen ----------------
      Fills itself in: the host stamps the page with the time it was last
@@ -370,7 +447,7 @@
     const workCards = WORKS.map((w, wi) => ({ wi, src: w.thumb || "", title: w.title }));
     const personalCards = [];
     (window.PERSONAL || []).forEach((sec) => (sec.pieces || []).forEach((p) => {
-      if (p.home) personalCards.push({ wi: -1, src: p.home, title: p.title || sec.title, piece: p.src });
+      if (p.home) personalCards.push({ wi: -1, src: p.home, title: p.title || sec.title, piece: p.src, white: p.edge, ringSize: p.ringSize });
     }));
     const pool = [];
     const every = Math.max(1, Math.round(workCards.length / Math.max(personalCards.length, 1)));
@@ -391,13 +468,20 @@
 
     items.forEach((it, k) => {
       const node = document.createElement("div");
-      node.className = "card";
-      node.appendChild(media(it.src, it.title));
+      node.className = it.white ? "card white" : "card";
+      const pic = node.appendChild(media(it.src, it.title, { lazy: true }));
+      const vid = pic.tagName === "VIDEO" ? pic : null;
+      let still = null;
+      if (vid) { // a moving card: shows its still until it plays (see frame)
+        vid.autoplay = false;
+        still = new Image();
+        still.src = vid.poster = it.src.replace(/\.\w+$/, ".jpg");
+      } else pic.loading = "eager";
       el.appendChild(node);
       // depth: main works always sit in front (larger, faster), personal pieces behind
       const z = it.piece ? rand(0.65, 0.9) : rand(0.95, 1.3);
       const c = {
-        node, wi: it.wi, k, z, title: it.title, piece: it.piece, // piece: a personal work
+        node, vid, ringSize: it.ringSize, wi: it.wi, k, z, title: it.title, piece: it.piece, // piece: a personal work
         dup: k >= pool.length, // a repeat: only shown in the ring, hidden while floating
         ratio: ratios[k % ratios.length],
         bx: 0, by: 0, // base position in the floating world
@@ -408,7 +492,7 @@
         hs: 1, // hover scale (grows when the cursor is on it)
         w: 0, h: 0, init: false,
       };
-      const imgEl = node.querySelector("img");
+      const imgEl = still || node.querySelector("img");
       if (imgEl) imgEl.addEventListener("load", () => {
         if (!imgEl.naturalWidth) return;
         c.ratio = imgEl.naturalWidth / imgEl.naturalHeight;
@@ -418,6 +502,10 @@
       node.addEventListener("pointerenter", () => setHover(c));
       node.addEventListener("pointerleave", () => { if (hovered === c) setHover(null); });
       cards.push(c);
+    });
+    // a piece with its own ringSize gets room: its two neighbours in the ring stay a bit smaller
+    cards.forEach((c, k) => {
+      if (c.ringSize) [k - 1, k + 1].forEach((n) => { cards[(n + cards.length) % cards.length].ringFill = 0.75; });
     });
 
     function size(c) {
@@ -443,8 +531,11 @@
       const rows = Math.ceil(floating.length / cols);
       const order = floating.slice().sort(() => Math.random() - 0.5);
       order.forEach((c, i) => {
-        const cx = (i % cols + 0.5) / cols, cy = (Math.floor(i / cols) + 0.5) / rows;
-        c.bx = (cx + rand(-0.3, 0.3) / cols) * W;
+        // share the cards out evenly, so no row is left with a single card
+        const r = Math.floor(i * rows / order.length);
+        const first = Math.ceil(r * order.length / rows), inRow = Math.ceil((r + 1) * order.length / rows) - first;
+        const cx = (i - first + 0.5) / inRow, cy = (r + 0.5) / rows;
+        c.bx = (cx + rand(-0.3, 0.3) / inRow) * W;
         c.by = (cy + rand(-0.3, 0.3) / rows) * H;
         size(c);
         c.init = false;
@@ -671,7 +762,9 @@
         let rRot = (ang * 180) / Math.PI + 90;
         rRot = ((rRot + 180) % 360 + 360) % 360 - 180;
         // in the ring, personal pieces are a bit smaller so the main works stand out
-        const rScale = clamp((slot * c.ringFill) / Math.max(c.w, c.h), 0.2, 1) * (c.piece ? 0.72 : 1.22);
+        // (unless the piece sets its own ringSize in personal.js)
+        const rScale = c.ringSize ? (slot * c.ringSize) / Math.max(c.w, c.h)
+          : clamp((slot * c.ringFill) / Math.max(c.w, c.h), 0.2, 1) * (c.piece ? 0.72 : 1.22);
 
         // --- blend ---
         const tx = lerp(rx, fx, e), ty = lerp(ry, fy, e);
@@ -705,6 +798,10 @@
         const show = c.dup ? clamp(1 - e * 1.6, 0, 1) : 1;
         const vis = show > 0.01 && c.x > -c.w && c.x < vw + c.w && c.y > -c.h && c.y < vh + c.h;
         c.node.style.visibility = vis ? "visible" : "hidden";
+        if (c.vid) { // moving cards play only while you can see them
+          if (!vis || reduceMotion) { if (!c.vid.paused) c.vid.pause(); }
+          else if (c.vid.paused && now > (c.tryAt || 0)) { c.tryAt = now + 1000; c.vid.play().catch(() => {}); }
+        }
         // depth of field while floating: cards further back (smaller z) are softly blurred
         // and a touch lighter; sharp again in the ring or under the cursor
         const depthTarget = hovered === c ? 0 : clamp((0.95 - c.z) / 0.3, 0, 1) * e; // 0 = sharp (main works stay sharp)

@@ -8,7 +8,7 @@
   <!-- FONT: Neue Haas Grotesk Display Pro (55 Roman, 75 Bold) from the Adobe Fonts
        web project "Portfolio website". Allowed sites are set in that project. -->
   <link rel="stylesheet" href="https://use.typekit.net/mph2rwv.css">
-  <link rel="stylesheet" href="style.css?v=70">
+  <link rel="stylesheet" href="style.css?v=80">
   <link rel="preload" as="image" href="assets/logo-intro-frames.webp">
 </head>
 <body>
@@ -123,10 +123,18 @@
 
   <div id="cursor" aria-hidden="true"></div>
 
-  <div id="lightbox" hidden><button type="button" class="lb-close">Close</button><figure><img alt=""><figcaption></figcaption></figure></div>
+  <div id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged view" hidden>
+    <div class="lb-track"></div>
+    <div class="lb-nav" hidden>
+      <button type="button" class="lb-prev" aria-label="Previous piece"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+      <span class="lb-count" aria-live="polite"></span>
+      <button type="button" class="lb-next" aria-label="Next piece"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+    </div>
+    <button type="button" class="lb-close">Close</button>
+  </div>
 
   <script src="works.js?v=103"></script>
-  <script src="personal.js?v=59"></script>
-  <script src="main.js?v=84"></script>
+  <script src="personal.js?v=66"></script>
+  <script src="main.js?v=96"></script>
 </body>
 </html>

@@ -77,10 +77,14 @@ img { display: block; max-width: 100%; }
   user-select: none; -webkit-user-drag: none;
   border-radius: var(--r, 0px); overflow: hidden;
 }
-.card img, .card .ph {
+.card img, .card video, .card .ph {
   width: 100%; height: 100%; object-fit: cover; pointer-events: none;
   transition: transform .5s var(--ease), filter .5s var(--ease);
 }
+.card video { display: block; }
+/* white artwork: a hint of grey over the card, so its shape shows on the white page */
+.card.white::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.035); border-radius: inherit; pointer-events: none; }
+.card video::-webkit-media-controls-start-playback-button { display: none; } /* iPhone in Low Power Mode: just the still */
 .card .ph {
   display: grid; place-items: center; text-align: center;
   font-size: 12px; color: #6b6b6b; background: #ececec;
@@ -88,6 +92,7 @@ img { display: block; max-width: 100%; }
 .card.is-hover { z-index: 999 !important; }
 /* the hovered card itself grows (see main.js); its image stays still inside */
 #field.has-hover .card:not(.is-hover) img,
+#field.has-hover .card:not(.is-hover) video,
 #field.has-hover .card:not(.is-hover) .ph { filter: grayscale(1) opacity(.35); }
 
 #hover-label {
@@ -325,20 +330,48 @@ body.custom-cursor .p-piece { cursor: none; }
 
 /* enlarged piece */
 #lightbox {
-  position: fixed; inset: 0; z-index: 150; background: rgba(255,255,255,.97);
-  display: grid; place-items: center; padding: calc(var(--pad) * 2.5) var(--pad);
+  position: fixed; inset: 0; z-index: 150; background: rgba(0,0,0,.72); color: #fff;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); /* keeps the text behind from tangling with the caption */
+  animation: lb-in .25s var(--ease);
 }
-#lightbox[hidden] { display: none; }
-#lightbox figure { display: flex; flex-direction: column; align-items: center; gap: 12px; max-height: 100%; }
-#lightbox img, #lightbox video { max-width: 100%; max-height: calc(100vh - var(--pad) * 7); object-fit: contain; }
-#lightbox img[hidden], #lightbox video[hidden] { display: none; }
+body.lb-open .site-header { visibility: hidden; } /* so Close doesn't sit on the menu */
+@keyframes lb-in { from { opacity: 0; } }
+/* slides side by side; the browser's own sideways scrolling gives swipe on phones and trackpads */
+#lightbox .lb-track {
+  position: absolute; inset: 0; display: flex;
+  overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior: contain;
+  touch-action: pan-x pinch-zoom; scrollbar-width: none;
+}
+#lightbox .lb-track::-webkit-scrollbar { display: none; }
+#lightbox figure {
+  flex: 0 0 100%; height: 100%; min-width: 0; scroll-snap-align: center; scroll-snap-stop: always;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  padding: calc(var(--pad) * 2.5) var(--pad);
+}
+#lightbox.series figure { padding-left: 88px; padding-right: 88px; } /* room for the arrows */
+#lightbox img, #lightbox video { display: block; min-height: 0; max-width: 100%; max-height: calc(100vh - var(--pad) * 7); object-fit: contain; }
+#lightbox.series img, #lightbox.series video { max-height: calc(100vh - var(--pad) * 5 - 80px); } /* one more line under it: the number */
 .p-piece video { display: block; width: 100%; height: auto; }
-#lightbox figcaption { font-size: 13px; color: var(--muted); }
-#lightbox .lb-close {
-  position: absolute; top: var(--pad); right: var(--pad);
-  font: inherit; font-size: 15px; background: none; border: 0; color: #a8a8a8; cursor: pointer;
+#lightbox button { font: inherit; color: rgba(255,255,255,.8); background: none; border: 0; cursor: pointer; }
+#lightbox button:hover { color: #fff; }
+body.custom-cursor #lightbox button { cursor: none; }
+#lightbox .lb-close { position: absolute; top: calc(var(--pad) - 10px); right: calc(var(--pad) - 10px); padding: 10px; font-size: 15px; }
+#lightbox .lb-prev, #lightbox .lb-next { position: absolute; top: calc(50% - 37px); width: 56px; height: 72px; margin-top: -36px; display: grid; place-items: center; }
+#lightbox .lb-prev { left: 16px; }
+#lightbox .lb-next { right: 16px; }
+#lightbox .lb-nav svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+#lightbox .lb-nav button:disabled { opacity: .25; }
+#lightbox .lb-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* read aloud only; the number you see is in the caption */
+#lightbox .cap-n { margin-top: 6px; color: rgba(255,255,255,.75); }
+/* phones: same layout, slimmer arrows */
+@media (max-width: 760px) {
+  #lightbox.series figure { padding-left: 44px; padding-right: 44px; }
+  #lightbox .lb-prev, #lightbox .lb-next { width: 44px; padding: 0; }
+  #lightbox .lb-prev { left: 0; }
+  #lightbox .lb-next { right: 0; }
+  #lightbox .lb-nav svg { width: 26px; height: 26px; }
 }
-#lightbox .lb-close:hover { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { #lightbox { animation: none; } }
 
 /* phones: the menu is three lines tall, so pages start lower */
 @media (max-width: 760px) {
@@ -354,7 +387,14 @@ body.custom-cursor .p-piece { cursor: none; }
 .project .pager .index { grid-column: 1 / -1; justify-self: center; }
 /* personal works captions: title, then medium / size / year */
 .p-piece figcaption, #lightbox figcaption { display: flex; flex-direction: column; gap: 2px; line-height: 1.35; }
-#lightbox figcaption { align-items: center; text-align: center; }
+#lightbox figcaption { align-items: center; text-align: center; font-size: 13px; }
+#lightbox .cap-t { color: #fff; }
+#lightbox .cap-m { color: rgba(255,255,255,.75); }
 .cap-t { color: var(--ink); }
 .cap-m { color: var(--muted); }
 @media (max-width: 760px) { .project .shots figure.third { grid-column: span 6; } } /* phones: one per row so the text stays readable */
+/* pieces marked { edge: true } in personal.js: a thin line, so white artwork keeps its edge on the white page */
+.p-piece.edge img, .p-piece.edge video { outline: 1px solid #e2e2e2; outline-offset: -1px; }
+/* number of pieces in a series, at the right end of the caption */
+.p-piece figcaption { position: relative; }
+.p-piece .cap-n { position: absolute; right: 0; top: 8px; color: var(--muted); }
