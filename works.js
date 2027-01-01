@@ -107,7 +107,7 @@ window.WORKS = [
     category: "Brand Identity",
     cover: "works/jjs-smash/takeout-bag.jpg",
     thumb: "works/jjs-smash/thumb/takeout-bag.jpg",
-    tools: "Illustrator, Photoshop, Generative AI",
+    tools: "Procreate, Illustrator, Photoshop, Generative AI",
     year: "2026",
     description:
       "JJ’s SMASH is a smash burger brand about the joy of the first bite. It starts from the idea that good food creates community, empathy and happiness. A lively burger mascot brings that feeling to the logo, where the S is a burger with melting cheese and the M has the handle of a burger press. The slogan is Pressed hot, shared warm.",
